@@ -1,0 +1,146 @@
+[Question P1.1] Comment représentez-vous ces vecteurs ? Comment sont-ils organisés : quels attributs ? quelles
+                méthodes ? quels droits d'accès ?
+
+    Attributs:  
+
+        -   x, y, z: Les coordonnées du vecteur en trois dimensions. 
+            Ces attributs sont de type double et sont déclarés en privé, ce qui signifie qu'ils ne sont accessibles que depuis les méthodes de la classe.
+        -   precision: Une constante statique privée utilisée pour comparer les vecteurs avec une précision donnée.
+
+    Methode :
+        on distingue " type de méthode " :
+        - Getteur : serve a accéder au attributs privées nottament pour afficher les coordonées des vecteurs
+        - Setteur : qui est la Methode qui nous permet d'initialiser les instances des Vecteur3D
+        - Les Methodes Generales qui sont la pour faire les calculs entre les Vecteur3D .
+
+    Droits d'Accès
+
+        Privé (private):
+            Les attributs x, y, z, et precision sont privés. 
+            Cela garantit que les coordonnées du vecteur ne peuvent être modifiées directement de l'extérieur de la classe.
+            Cette encapsulation est cruciale pour maintenir l'intégrité des données.
+        Public (public):
+            Les méthodes sont publiques, ce qui permet aux utilisateurs de la classe d'accéder aux fonctionnalités de la classe pour manipuler les vecteurs,
+            tout en maintenant les coordonnées protégées via des méthodes contrôlées comme set_coord.
+
+
+[Question P4.1] Avez-vous ajouté un constructeur de copie ? Pourquoi (justifiez votre choix) ?
+
+     Nous n'avons pas ajouté de constructeur de copie notamment pour les raison suivantes : 
+        - Simplicité des Membres:
+            Les attributs de Vecteur3D (x, y, z, et Delta) sont des types fondamentaux (double). 
+            Pour ces types, la copie membre par membre réalisée par le constructeur de copie par défaut est adéquate et 
+            ne nécessite pas de gestion spéciale.
+
+        - Redondance Évitée:
+            Définir un constructeur de copie explicite qui ne fait rien de plus que ce que le compilateur génère automatiquement
+            serait redondant et rendrait le code moins clair. 
+
+
+[Question P4.2] Si l'on souhaitait ajouter un constructeur par coordonnées sphériques (deux angles et une longueur),
+    [a] que cela impliquerait-il au niveau des attributs de la classe ? 
+
+        Pas de changement des attributs existants:
+            Les attributs x, y, et z restent les mêmes. 
+        
+        Ajout d'un nouveau constructeur:
+            Vous ajouteriez un constructeur qui prendrait trois paramètres : la distance radiale (r), l'angle azimutal (theta), et l'angle polaire (phi). 
+            Ce constructeur calculerait les coordonnées cartésiennes correspondantes et les assignerait à x, y, et z.
+
+    [b] quelle serait la difficulté majeure (voire l'impossibilité) de sa réalisation en C++ ? 
+        La Complexité des Calculs est surement la diificultée majeure en effet :
+
+            Le calcul des coordonnées cartésiennes à partir des coordonnées sphériques nécessite des calculs trigonométriques, 
+            ce qui peut introduire des erreurs numériques, surtout avec des angles limites (comme 0, 90, 180 degrés)
+
+
+[Question P4.3] Quels opérateurs avez vous introduits ?
+    1- pour la Methode affiche() on utilise l'operateur usuel << ;
+    2- pour la Methode compare() on utilise l'operateur usuel == ;
+
+
+[Question P7.1] En termes de POO, quelle est donc la nature de la méthode dessine_sur() ?
+
+    En termes de programmation orientée objet (POO), la méthode dessine_sur(SupportADessin&) est une méthode virtuelle. 
+    Cette nature permet de définir un comportement spécifique pour chaque type d'objet dérivé d'une classe de base.
+
+
+[Question P8.1] A quoi faut-il faire attention pour les classes contenant des pointeurs ? Quelle(s) solution(s) est/sont
+                envisageable(s) ?
+        
+        - Gestion de la Mémoire:
+                Allocation et Désallocation : Il faut s'assurer que pour chaque allocation dynamique (new), il y a une désallocation correspondante (delete).
+                Fuites de Mémoire : Évitez les fuites de mémoire en s'assurant que toutes les ressources allouées sont libérées.
+
+        - Constructeur de Copie et Opérateur d'Affectation:
+                Copie Profonde : Lorsqu'un objet est copié, les pointeurs doivent être copiés de manière appropriée pour que chaque objet possède sa propre copie des données pointées.
+
+        - Destructeur:
+                Le destructeur doit libérer toutes les ressources allouées dynamiquement pour éviter les fuites de mémoire.
+
+
+[Question P8.2] Comment représentez vous la classe Systeme ?
+    La classe System représente un ensemble de particules dans une enceinte
+
+    - Attributs
+
+        std::vector<particule*> collection :
+            - Description : Une collection de pointeurs vers des objets particule. Cette collection stocke toutes les particules présentes dans le système.
+            - Raison : Utiliser des pointeurs permet de gérer les objets dynamiquement et de profiter du polymorphisme pour dessiner et manipuler les particules.
+
+        Enceinte enceinte :
+            - Description : Un objet Enceinte qui représente les limites physiques du système (dimensions de l'enceinte).
+            - Raison : Définir le volume ou la zone dans laquelle les particules existent et interagissent.
+            
+    - Interface (Méthodes)
+
+        Constructeurs :
+            System() : Initialise un système vide avec une enceinte par défaut.
+            System(dimension h, dimension l, dimension p) : Initialise un système vide avec une enceinte de dimensions spécifiées.
+
+        Méthodes d'Ajout et de Suppression :
+            void add(particule& p) : Ajoute une particule au système. La particule est ajoutée en tant que pointeur dans la collection.
+            void supp() : Supprime toutes les particules du système (vider la collection).
+
+        Méthodes d'Affichage :
+            void afficher_s(std::ostream& sortie) : Affiche l'état du système (les particules présentes) sur un ostream.
+            void afficher_p(System s) : Affiche les particules du système en utilisant TextViewer.
+
+        Surcharge d'Opérateurs :
+            std::ostream& operator<<(std::ostream& sortie, System s) : Surcharge de l'opérateur << pour afficher l'état du système sur un flux de sortie.
+
+
+[Question P8.3] Comment empêchez-vous cela (copie et affectation) ?
+    
+    - Pour empecher la copie de systeme on ecrit : 
+        System(System& s) = delete;
+    
+    - Pour empecher l'affectation d'un systeme a un autre on ecrit :
+        System& operator=(const System&) = delete;
+    
+
+[Question P9.1] Comment (et à quel(s) endroit(s)) intégrez vous ces deux aspects ?
+        - la constitution d'une situation initiale : ce fait au sein du systeme a l'aide de constructeur .
+        - La mise à jour, c.-à-d. l'évolution d'un pas de temps : à partir d'une situation donnée : se fait au sein de la fonction evolue 
+          du systeme qui appelle elle meme la fonction evolu des particules .
+
+
+[Question P9.2] Quelle est la complexité de l'algorithme de simulation lorsqu'il utilise cette méthode pour savoir si deux particules se rencontrent ?     
+    
+    Disons que notre collection de particules est composée de n particules, alors nous devons vérifier deux fois l'intégralité de notre collection. 
+    Cela nous amène à une complexité en O(n²).
+
+
+[Question P11.1] Si vous souhaitez voir l'enceinte, comment devez vous modifier (ou pas) votre conception/votre code ?
+
+    En effet, l'enceinte n'était pas encore décrite, nous n'avons pas suivi le schéma de l'exercice 10. C'est à dire que l'enceinte ne fait pas partie du vector 
+    de systeme mais est un attribut à part. Elle n'herite pas de Dessinable mais a une méthode dessine qui est appelé dans la fonction PaintGl dans le fichier glwidget.cc. 
+    Ce n'est peut être pas le plus simple mais étant donné qu'on ne doit la dessiner une seule fois on trouve mieux de la separer du vector de particule 
+    dans les attributs de systeme car ce sont deux objet totalement différent au niveau de la conception.
+
+[Question P13.1] Comment représentez-vous cette/ces nouvelle(s) particule(s) ? Où s'incri(ven)t-elle(s) dans votre conception ?
+
+    Cette particule est mise au même niveau que les autres gazs c'est à dire qu'elle hérite de Particule. Seulement elle à un vector de vecteur3D
+    en attribut privé en guise de nuage de points, pour tracer la courbe. De plus elle a une méthode add qui ajoute son ancienne position au nuages 
+    de points à chaque fois que le systeme évolue. Elle a aussi une méthode qui retourne le nuage de points. Enfin elle à un constructeur et la méthode 
+    dessine comme les autres gazs. Cependant sa méthode dessine est un peu différente sur VueOpengGl, et TextViewer.

@@ -1,0 +1,228 @@
+
+Conception Generale :
+    
+    0 - Heritage : 
+
+        Dessinable est une super-super-classe : 
+            - Particule Herite de Dessinable
+            - Systeme Herite de Dessinable
+        
+        Particule est une super-classe :
+            - Neon / Argon / Helium herite de Particule (donc de Dessinable)
+            - Particule special ( avec trainée ) herite de Particule (donc de Dessinable)
+        
+        SupportADessin est une super-classe : 
+            - TextViewer herite de SupportADessin
+            - VueOpenGL herite de SupportADessin 
+
+        Nous avons mis l'enceinte en attribut privé, du systeme, à part du vector de particule car nous avons trouvé plus logique que l'enceinte soit traitée 
+        différement des particules et çe n'est pas vraiment plus compliqué. L'enceinte n'est pas une classe qui hérite de dessinable, nous avons trouvé que 
+        ça n'était pas forcément plus compliqué que de la faire hériter de Dessinable, donc nous l'avons laissé commme ça. Elle est
+        dessinée dans la fonction PaintGl (graphique).
+    
+Conception Vecteur3D :
+
+    0 - la defnition des vecteur3D avant amelioration n'est pas tres interessante on s'interesse alors a la classe Vecteur3D revisité
+        La classe Vecteur n'herite d'aucune autre classe .  
+
+    1 - Attributs de la classe3D :
+        Pour l'encapsulation on met les attributs x ,y et z les compasantes d'un vecteur3D comme Private en permettant d'ailleurs d'accéder a 
+        ces valeurs à l'aide de getteur nottament pour les affichages. De plus il est necessaire que l'on ne puisse pas modifier ces valeurs 
+        sans acceder a une methode car sinon cela posserais des probleme .
+        On defnit un delta domme private car on a pas besoin de modifier et on ne dos pas modifier ce delta ,
+        il a seulement besoin d'etre accessible a l'aide d'un getteur pour comparer 2 vecteurs 
+
+    2 - Methodes de la classe Vecteur3D :
+        Pour plus de simpliciter dans l'ecriture des calcul entre vecteurs on redefinit les operateur usuel tel que {+,-,=,+=,-=,<<,...}
+        pour plus de lisibiliter du code .
+
+    3 - Plus tard (P9) on definira une methode set_coord() qui permet de modifier les position apres un chocs avec par exemple une paroi 
+
+Conception Particules :
+
+    0 - Heritage :
+        La classe particule herite de la classe Dessinable car particule est une objet qui a besoin d'etre dessiné (a partir de P11)
+
+    1 - Classe Particule (P5) :
+        I - Attributs :
+            Une particule possede 3 attributs : 2 vecteur3D pour definir une position et une vitesse de particule en 3D,
+            et 1 attribut pour la masse qui est un double.
+            C'est attribut sont tout les trois definies comme private pour respecter le principer de l'encapsulation.
+        II - Methodes :
+            On definit ici seulement des getteurs pour nos 3 attribut pour , notamment afficher nos particule a l'aide de l'operateur
+            usuel << qui est redefinit et qui utlise lui meme l'operateur << redefinit des vecteur3D .
+
+    2 - Classe Particule (P9)
+            On rajoute des methode pour calculer l'evolution du systeme :
+            - la fonction evolu pour fait bouger les particule 
+            - la fonction paroi pour gerer les chocs avec les parois de l'enceinte 
+            - la fonction rencontre qui regarde si il y a un chocs avec une autre particule 
+            - la fonction dessine_sur qui est virtual car elle depend de si on fait la version textuel ou graphique
+            - la fonction set_vit qui permet de modifier la vitesse d'une particule notamment pour les chocs 
+
+    3 - Classe Particule (P-extension)
+         -cf. conception des extensions .
+
+Conception Enceinte : 
+
+    0 - Heritage :
+            La classe Enceinte n'herite d'aucune classe .
+        
+    1 - Attributs : 
+        La classe Enceinte possede 6 attributs private separer en " des types differents " : 
+            - 3 doubles l,h,p qui delimite les frontiere de l'enceinte 
+            - 3 double x,y,z qui determine le debut de l'enceinte 
+            - Ces 6 attribut sont privées pour des raisons d'encapsulation 
+
+    2 - Methode : 
+        On definit ici seulement un getteur pour pouvoir initialiser l'enceinte .
+    
+    3 - Enceinte (P-extension) : 
+        -cf. conception des extensions .
+
+Conception Dessin(P7,P8,P9,P12,P-extension)/SupportADessin(P11,P13) : 
+
+    0 - Dessin est une super class abstraite. Les classes TextViewer et VueOpenGL héritent de cette classe. C'est donc la classe qui est chargé de la 
+    description des particules ( graphique ou textuelle ).
+
+    1 - Elle a donc pour méthodes toutes les méthodes virtuelles pures des objets dessinables et en plus quelques méthodes d'évenement
+    voués à être décris textuellement afin de ne pas mélanger graphique et texte.
+
+Conception gaz :
+    
+    0 - Heritage : 
+        La classe Gaz et en realité un ensemble de sous classe representant differents type de gaz ( neon , argon , helium) ,
+         heritant de la classe particule 
+    
+    1 - Methodes :
+        Les classes gaz possedent seulement 2 Methodes plublic :
+         - Un constructeur qui construit une particule 
+         - Une redeffisnision de la methode virtuelle dessine_sur() pour dessiner de la bonne maniere chaque type de particules
+
+Conception System :
+
+    0 - Heritage :
+        La classe Systeme est une sous classe de la super classe Dessinable (pour la partie graphique ) .
+
+    1 - classe Systeme (P8) :
+
+        I - Attributs :
+            La classe enceinte possede 2 differents attributs en privées pour suivre le principe d'encapsulation :
+            - std::vector<particule*> collection; qui correspond a une collection de pointeur qui pointe sur des particule 
+            - Enceinte enceinte; Qui est la pour crée une enceinte et associer au systeme une enceinte .
+        II - Methodes :
+            - On definit un compilateur par defaut , et un autre constructeur pour initialiser un systeme comme on le veux .
+            - On joute les fonction necessaire pour ajouter et enlever les Particules au systeme (la suppression et importantes puisque que 
+              l'on utilise des pointeur a la c qui aloue de la memoire .)
+            - On empêche la copie de système et l'affectation d'un système à un autre pour éviter des problèmes liés au pointeur.
+            - On réecrit la fonction dessine_sur() qui etait definit comme virtual pour effectuer du polymorphisme 
+
+    2 - Classe Systeme (P9) :
+
+        I - Atributs : 
+            On ajoute un seul attribut de type GenerateurAleatoire que l'on nomme tirage pour pouvoir faire des tirage aleatoire.
+            on definit cette attribut comme private pour des raison de bonne conception de POO notamment pour l'encapsulation et car nous 
+            n'avons pas besoin d'acceder a cette attribut a l'exterieur de la classe.
+        II - Methode :
+            On ajoute la fonction evolue qui a pour principe de faire evoluer tout le systeme.
+
+    3 - Class Systeme (P12) : 
+
+        I - Methodes : 
+            On ajoute la fonction alea_part() qui cree un nombre choisit de particule d'un meme gaz a une temperfature fixé par l'utilisateur
+            La creation de ces particules suit les lois de la theorie cinitique des gaz . Ceci nous permet d'ameliorer notre systeme et de le rendre plus realiste .
+
+    4- Class Systeme (Graphique) : 
+        
+        Nous avons ajoutés un argument (SupportADessin) à la méthode évoluer afin de ne pas melanger description graphique et textuelle.
+
+    5 - Classe Systeme Exetension :
+        - cf. conception des extensions
+
+Conception GenerateurAleatoire :
+    0 - Heritage :
+         La classe n'herite d'aucune autre classe .
+        
+    1 - Attributs :
+        Tout les attribut de la classe sont privée car dans un peremier temps nous n'avons pas besoin de les utiliser hors de la classe 
+        mais aussi cela permet de respecter l'encapsulation du programme .
+    
+    2 - Methodes : 
+        les diffrentes méthodes sont la pour faire des tirage (pseudo)aleatoire soit entre 2 valeur soit suivant une gaussienne .
+
+Conception des extensions :
+
+    0 - Utilisation des extensions :
+        Les extensions sont gérées de la façon suivante :
+
+        - Dans le dossier, il y a les extensions piston et couleur_part qui sont indépendantes l'une de l'autre.
+        - Dans FINAL, les deux extensions sont incluses en même temps.
+        - Dans couleur_part, piston et FINAL, l'extension pour changer la température au cours de la simulation est incluse par défaut.
+   
+    1 - Enceinte de type piston :
+        Nous avons introduit de nouveaux attributs à la classe `Enceinte` :
+            - `x_max` qui représente la taille de la position initiale de la paroi que nous faisons bouger.
+            - `vit_paroi` qui est la vitesse de déplacement de la paroi. Cela est utile pour calculer les chocs avec la paroi en mouvement (varie entre -v et +v selon le sens dans lequel va la paroi).
+            - `aller` qui est de type booléen pour savoir dans quel sens va la paroi.
+
+        Ensuite, nous avons défini une nouvelle méthode dans la classe enceinte que nous appelons `piston`, qui prend comme arguments :
+            - Une vitesse / pas de déplacement qui est en réalité le même que celui de la fonction `evolue`.
+            - Une distance minimale à laquelle la paroi doit aller.
+
+        Puis nous ajoutons au sein de la fonction evolue de la classe systeme l'apelle a la nouvelle fonction Piston de la classe enceinte ,
+        puis on calcul les chocs avec la paroi apre le mvt de la paroi .
+        Pour le calcul des chocs entre les particules et la paroi en mouvement, nous considérons que la paroi a une masse beaucoup plus grande que celle des particules.
+    
+    2 - Couleur des particules selon la vitesse :
+        Pour expliquer dans les grandes lignes le fonctionnement de cette extension, 
+        nous parcourons l'ensemble des particules présentes dans le système et nous calculons la norme de chaque vitesse de chaque particule.
+        Ensuite, selon une échelle associée, nous attribuons une couleur à la particule. 
+        Pour cela, nous avons ajouté un attribut à la classe `Particule` :
+            - `color` de type `Vecteur3D` pour stocker la couleur de la particule sous forme vectorielle, attribut de type Private pour 
+                respecter l'encapsulation .
+
+        Nous avons aussi ajouté des méthodes a la classe 'Particule' :
+            - Une méthode `get_color` pour connaître la couleur de la particule.
+            - Une méthode `color_vit` qui prend en argument un vecteur, ici le vecteur vitesse, calcule sa norme et lui associe une couleur selon cette norme.
+
+    3 - Modifier la température du système, c'est-à-dire la vitesse des particules du système :
+        Cette extension fait appel à deux méthodes assez similaires selon la touche utilisée sur le clavier :
+            - Première méthode : `plus_vite` qui multiplie la vitesse des particules du système par 1,10. Pour accelerer: maj + 1
+            - Seconde méthode : `moins_vite` qui multiplie la vitesse des particules du système par 0,90. Pour rallentir: maj + 0
+
+        Ces deux méthodes sont définies dans la classe `Systeme`.
+   
+Conception Dessinable :
+
+    0 - La classe Dessinable est la super classe, abstraite, de tous les objets voués à être desssiné, sauf pour l'enceinte.
+
+    1 - Elle possède la méthode virtuelle pure dessine_sur qui permet à chaque objet dessinable d'être dessinée sur TextViewer ou VueOpenGL.
+    Elle possède aussi un destructeur virtuel.
+   
+Conception TextViewer :
+
+    0 - TextViewer est la classe chargée de la description textuelle du projet. Elle hérite donc de SupportAdessin. Ce n'est pas une classe abstraite care elle redéfinit 
+    toutes les méthodes virtuelles de Dessinable
+
+    1 -Elle redéfinit donc toutes les méthodes dessine des objets desssinables, pour une description textuelle. Elle redefinit aussi les évenements
+    tels que rebond ou évoluer pour avoir une version texte de ces évenements.
+
+Conception VueOpenGL:
+
+    0 - VueOpenGL est la classe chargée de la description graphique du projet. Elle hérite donc de SupportAdessin. Ce n'est pas une classe abstraite care elle redéfinit 
+        toutes les méthodes virtuelles de Dessinable
+
+    1 - Elle redéfinit donc toutes les méthodes dessine des objets desssinables, pour une description graphique. Elle a aussi d'autres méthode pour dessiner une sphère 
+        ,par exemple, ou encore faire une rotation ou se deplacer au niveau du point de vue.
+
+Conception Trainee :
+
+    0 - Héritage :
+        La classe Trainee hérite de la classe Particule.
+
+    1 - Attributs :
+        On définit un seul attribut comme privé. Cet attribut permet de créer un tableau de vecteur3D qui garde la position de la Particule au fur et à mesure de l'évolution du système, ce qui permet de retracer la position de la particule. On met cet attribut en tant que privé pour respecter l'encapsulation.
+
+    2 - Méthodes :
+        Méthodes nécessaires pour dessiner la traînée de la particule sur le graphique.
+ 
